@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Video Link Toolkit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f1;color:#123830;font:16px/1.55 system-ui}main{max-width:880px;margin:6vh auto;padding:20px}header{display:flex;justify-content:space-between;font:700 12px monospace;letter-spacing:1px;color:#176757}h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.05em;margin:24px 0 0;line-height:1.15}section{background:white;padding:clamp(16px,4vw,32px);border-radius:20px;margin:26px 0;box-shadow:0 6px 30px #16392e0a}textarea{width:100%;resize:vertical;min-height:132px;background:#f7f9f8;border:1px solid #c5d6cf;border-radius:10px;padding:14px;font:14px/1.6 monospace;margin:10px 0}button{cursor:pointer;background:#136250;color:white;font:600 14px system-ui;border:0;border-radius:9px;padding:13px 18px}button:disabled{opacity:.45;cursor:default}button+button{background:#deeee9;color:#124b40}div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}small,a{color:#135f52}footer{font-size:14px}#stats{font-size:14px;font-weight:600}input{accent-color:#136250}
+</style>
+<main><header>VIDEO LINK TOOLKIT <span>● LOCAL ONLY</span></header>
+<h1>Clean up your video links</h1>
+<p>Paste a list or notes. Extract web links, remove duplicates and keep the original order.</p>
+<section><strong>Source text</strong>
+<textarea id="src" aria-label="Source text" spellcheck="false" placeholder="Paste links here, separated by spaces or new lines"></textarea>
+<div><label><input id="filter" type="checkbox"> MissAV only (.com and .ws)</label></div>
+<p id="stats" aria-live="polite"></p>
+<textarea id="out" readonly aria-label="Filtered links" spellcheck="false" placeholder="Your clean list will appear here"></textarea>
+<div><button id="copy">Copy links</button><button id="save">Export TXT</button><button id="clearAll">Clear</button><small id="msg" role="status"></small></div></section>
+<footer>Links stay in this tab. The tool checks URL syntax only. It does not visit pages or download media.
+<p><b>Next step for supported sites</b> · <a href="https://fliflik.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=video_link_toolkit&amp;utm_content=tool" target="_blank" rel="noopener noreferrer">Explore FliFlik UltConv ↗</a> for batch downloads on Windows and Mac. Use only media you have permission to save. This project promotes FliFlik.</p></footer></main>
+<script>
+const get=id=>document.getElementById(id);
+function refresh(){
+ const links=new Set(); let duplicates=0, skipped=0;
+ for(const raw of get('src').value.match(/https?:\/\/[^\s<>"，。]+/gi)||[]){
+ try{
+ const url=new URL(raw);
+ if(!url.hostname||url.username||url.password|| (get('filter').checked&&!/(^|\.)missav\.(com|ws)$/i.test(url.hostname))){skipped++;continue}
+ if(links.has(url.href))duplicates++;
+ links.add(url.href)
+ }catch{skipped++}
+ }
+ get('out').value=[...links].join('\n');
+ get('stats').textContent=links.size+' unique links  ·  '+duplicates+' duplicates  ·  '+skipped+' skipped';
+ get('copy').disabled=get('save').disabled=!links.size;get('msg').textContent=''
+}
+get('src').oninput=get('filter').onchange=refresh;
+get('clearAll').onclick=()=>{get('src').value='';refresh();get('src').focus()};
+get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(get('out').value);get('msg').textContent='Copied'}catch{get('out').select();get('msg').textContent='Press Ctrl+C or ⌘C'}};
+get('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([get('out').value],{type:'text/plain'}));a.download='video-links.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+refresh()
+</script></html>
